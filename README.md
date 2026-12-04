@@ -105,7 +105,6 @@ decision models and their responses without (`plain`) and with the EPP rule (`L3
 
 | Paper | File in `results/` | Source in `analysis/` |
 |---|---|---|
-| Fig. 1 | `figures/Fig1_Concept.pdf` (schematic) | |
 | Fig. 2, Supplementary Figs. 1–2 | `figures/Fig2_Decisions.pdf`, `FigS1_Decisions_pooled.pdf`, `FigS2_RejectOptions.pdf` | `decisions.py` |
 | Fig. 3, Supplementary Figs. 3–4 | `figures/Fig3_Sets.pdf`, `FigS3_Sets_pooled.pdf`, `FigS4_Conformal.pdf` | `sets.py` |
 | Figs. 4–6, Supplementary Figs. 5–7 | `figures/Fig4_Calibration.pdf`, `Fig5_ErrorControl.pdf`, `Fig6_IDK.pdf`, `FigS5_Reliability.pdf`, `FigS6_Calibration_pooled.pdf`, `FigS7_ErrorControl_pooled.pdf` | `calibration.py` |
