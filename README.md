@@ -115,10 +115,6 @@ decision models and their responses without (`plain`) and with the EPP rule (`L3
 | Supplementary Tables 7–8 | `tables/TableS7_IsotonicCalibration.csv`, `TableS8_ErrorControlSplits.csv` | `calibration.py` |
 | Supplementary Table 9 | `tables/TableS9_DecisionModelsEPP.csv` | `decision_models.py` |
 
-Supplementary Tables 1 and 10 (methods comparison and model identifiers) are not
-computed. The CSVs keep full precision. `python analysis/reproduce_all.py --only
-sets calibration` regenerates the outputs of the named modules only.
-
 ## Collect or grade new responses
 
 The pipeline that produced `results/` runs in this order, with the providers' API
