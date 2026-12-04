@@ -26,22 +26,12 @@ and the OpenAI Decisions API) applied to the candidates of each report.
 
 Use Python 3.12 or newer. The graded responses are included, so reproduction
 requires no API credentials or model queries. The package versions in
-`requirements.txt` reproduce the bootstrap intervals exactly; other NumPy versions
-can draw different resamples.
+`requirements.txt` reproduce the bootstrap intervals exactly.
 
 ```bash
 python -m pip install -r requirements.txt
 python analysis/reproduce_all.py
 ```
-
-This takes a few minutes and writes the figures (PDFs with the data they plot) to
-[`results/figures/`](results/figures/), Supplementary Tables 2–9 as CSV to
-[`results/tables/`](results/tables/), and the values quoted in the text to
-[`results/text_values.csv`](results/text_values.csv). Fig. 1 is a supplied
-schematic. Bootstrap and random-split analyses use fixed seeds. The figures use TeX
-Gyre Heros when it is installed (as with a TeX distribution) and otherwise
-Helvetica, Arial, or Matplotlib's default font. Use `--out-dir PATH` to write the
-outputs elsewhere.
 
 ## Repository contents
 
@@ -131,9 +121,8 @@ sets calibration` regenerates the outputs of the named modules only.
 
 ## Collect or grade new responses
 
-The pipeline that produced `results/` runs in this order (API keys:
-`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `TYPESAFE_API_KEY`; Google
-Cloud credentials and `GOOGLE_CLOUD_PROJECT` for DeepSeek V4.1 Flash on Vertex AI):
+The pipeline that produced `results/` runs in this order, with the providers' API
+keys set as environment variables:
 
 ```bash
 python data/prepare.py                                           # questions
@@ -148,9 +137,4 @@ python decision_models/run.py jev                                # and --penalty
 `python runner/run.py --help` lists the other collections (`single-answer`,
 `--rule`, `--rho`, `--replicates`). With `--collect`, requests go through the
 provider's Batch API with `runner/batch.py`. Responses are cached in
-`results/cache/`, so interrupted runs resume. The model settings (low reasoning
-effort for all three models; temperature 1 for Gemini 4 Hydrogen; output-token
-limits) are in `runner/run.py`.
-
-The shipped groups are those used in the paper; `grading/group.py robustness`
-forms the groups of the robustness analyses after the main groups.
+`results/cache/`, so interrupted runs resume.
