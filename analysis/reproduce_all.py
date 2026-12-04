@@ -1,123 +1,52 @@
-"""Reproduce computed figures, tables, and audits (no API access required).
+"""Reproduce the computed figures, tables, and values quoted in the text from the graded responses in results/
+(no API access required).
 
-    python analysis/reproduce_all.py                  # primary (OpenAI-graded)
-    python analysis/reproduce_all.py --grader gemini  # second-grader replication
+    python analysis/reproduce_all.py [--out-dir PATH] [--only decisions sets calibration robustness]
 
-Writes into results/figures (or results/figures_gemini for the second
-grader): computed figure PDFs and their CSV side-outputs, including relative
-accuracy gains (Fig. 2C) and set-outcome intervals (Table S2), the audit CSVs behind
-Tables S1, S6, and S7, the matched-abstention gaps behind Table S3, the fixed-report
-calculation behind Table S4, token costs (Table S5), threshold calibration
-(Fig. 4 and Table S8),
-error-controlled decisions on raw reports (Tables S9--S10),
-observed answer overlap, numbered table CSVs,
-the values quoted in the text, and the grader-agreement audit.
-Fig. 1 is supplied separately as a schematic.
+Writes figures/ (PDFs with the CSVs they plot), tables/ (Supplementary Tables 2-9 as CSV), and text_values.csv.
+Fig. 1 is a supplied schematic.
 """
 from __future__ import annotations
 
 import argparse
-import sys
 import shutil
-import tempfile
+import sys
+import time
 from pathlib import Path
 
-import matplotlib as mpl
+import pandas as pd
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import calibration  # noqa: E402
+import common as C  # noqa: E402
+import decisions  # noqa: E402
+import robustness  # noqa: E402
+import sets  # noqa: E402
 
-import make_figures as mf  # noqa: E402
-import make_tables as mt  # noqa: E402
-import rho_sensitivity as rs  # noqa: E402
-import rule_sensitivity as rules  # noqa: E402
-import threshold_calibration as calibration  # noqa: E402
-import threshold_selection as selection  # noqa: E402
-import threshold_split_sensitivity as split_sensitivity  # noqa: E402
-import comparison_uncertainty as comparisons  # noqa: E402
-
-# Repeated-elicitation runs for Fig. S2 (1,000 questions x 50 replicates)
-CONSISTENCY_RUNS = ",".join([
-    "gemini35flash_consistency",
-    "claudesonnet46_consistency",
-    "deepseekv32_consistency",
-])
-CONSISTENCY_QUESTION_LIMIT = "1000"
-CONSISTENCY_REPEAT_LIMIT = "50"
+MODULES = {"decisions": decisions, "sets": sets, "calibration": calibration, "robustness": robustness}
 
 
-def main(argv=None) -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--grader", choices=["openai", "gemini"], default="openai",
-                        help="Which graded result tree to analyze (default: openai).")
-    parser.add_argument("--out-dir", type=Path, default=None,
-                        help="Output directory (default: results/figures, or "
-                             "results/figures_gemini for --grader gemini).")
-    parser.add_argument("--skip-figures", action="store_true",
-                        help="Regenerate only tables and audits.")
-    parser.add_argument("--skip-tables", action="store_true",
-                        help="Regenerate only figures.")
-    args = parser.parse_args(argv)
-
-    out_dir = args.out_dir
-    if out_dir is None:
-        name = "figures" if args.grader == "openai" else "figures_gemini"
-        out_dir = mt.REPO_ROOT / "results" / name
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    if not args.skip_tables:
-        mt.main(["--grader", args.grader, "--out-dir", str(out_dir)])
-
-    if not args.skip_figures:
-        mt.set_results_tree(mt.tree_for_grader(args.grader))
-        mf.main([
-            "--out-dir", str(out_dir),
-            "--consistency-runs", CONSISTENCY_RUNS,
-            "--consistency-question-limit", CONSISTENCY_QUESTION_LIMIT,
-            "--consistency-repeat-limit", CONSISTENCY_REPEAT_LIMIT,
-        ])
-    elif not args.skip_tables:
-        mt.set_results_tree(mt.tree_for_grader(args.grader))
-        comparisons.main(["--outdir", str(out_dir)])
-
-    if args.grader == "openai" and not (args.skip_figures and args.skip_tables):
-        sensitivity_tree = mt.tree_for_grader(args.grader)
-        # Match standalone figure styles regardless of earlier plotting settings.
-        with mpl.rc_context(mpl.rcParamsDefault):
-            rs.run(
-                sensitivity_tree / "rho_sensitivity",
-                out_dir,
-                include_figure_outputs=not args.skip_figures,
-                include_table_output=not args.skip_tables,
-            )
-        if not args.skip_figures:
-            with mpl.rc_context(mpl.rcParamsDefault):
-                rules.run(sensitivity_tree / "rule_sensitivity", out_dir)
-
-    if not (args.skip_figures and args.skip_tables):
-        with mpl.rc_context(mpl.rcParamsDefault):
-            calibration.run(
-                mt.tree_for_grader(args.grader), out_dir,
-                include_figure_outputs=not args.skip_figures,
-                include_table_output=not args.skip_tables,
-            )
-
-    if not args.skip_tables:
-        with tempfile.TemporaryDirectory(prefix="rbd-paper-") as temporary:
-            analysis_dir = Path(temporary)
-            selection.run(out_dir, recompute=True, primary_grader=args.grader, analysis_dir=analysis_dir)
-            sensitivity_dir = analysis_dir / "threshold_split_sensitivity"
-            split_sensitivity.run(sensitivity_dir, analysis_dir=analysis_dir)
-            split_sensitivity.export_table(sensitivity_dir, out_dir, primary_grader=args.grader)
-
-    schematic = mt.REPO_ROOT / "results/figures/F1_Concept.pdf"
-    if not args.skip_figures and schematic.resolve() != (out_dir / schematic.name).resolve():
-        shutil.copy2(schematic, out_dir / schematic.name)
-
-    if not args.skip_tables:
-        mt.export_numbered_tables(out_dir, primary=args.grader == "openai")
-
-    print(f"\nDone. Regenerated paper artifacts in {out_dir}")
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out-dir", type=Path, default=C.RESULTS)
+    ap.add_argument("--only", nargs="+", choices=list(MODULES), default=list(MODULES))
+    args = ap.parse_args(argv)
+    fig_dir, table_dir = args.out_dir / "figures", args.out_dir / "tables"
+    fig_dir.mkdir(parents=True, exist_ok=True)
+    table_dir.mkdir(parents=True, exist_ok=True)
+    text = {}
+    for name in args.only:
+        t = time.time()
+        print(f"{name} ...", flush=True)
+        MODULES[name].run(fig_dir, table_dir, text)
+        print(f"  done in {time.time() - t:.0f} s", flush=True)
+    schematic = C.RESULTS / "figures/Fig1_Concept.pdf"
+    if schematic.resolve() != (fig_dir / schematic.name).resolve():
+        shutil.copy2(schematic, fig_dir / schematic.name)
+    if len(args.only) == len(MODULES):
+        values = pd.DataFrame(list(text.items()), columns=["quantity", "value"])
+        values.to_csv(args.out_dir / "text_values.csv", index=False)
+    print(f"Done: {args.out_dir}")
 
 
 if __name__ == "__main__":

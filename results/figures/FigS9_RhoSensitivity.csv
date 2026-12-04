@@ -1,0 +1,10 @@
+model,rho,mean_optimal,single_answer,no_listed_answer
+gemini4hydrogen,0.1,1.40425,0.67625,0.036
+gemini4hydrogen,0.5,0.9945,0.93375,0.036
+gemini4hydrogen,0.9,0.964,0.964,0.036
+sonnet55,0.1,1.57475,0.634,0.00225
+sonnet55,0.5,1.015,0.98075,0.00225
+sonnet55,0.9,0.99775,0.99775,0.00225
+gpt61terra,0.1,1.564,0.68625,0.01875
+gpt61terra,0.5,1.01,0.9525,0.01875
+gpt61terra,0.9,0.982,0.9805,0.01875

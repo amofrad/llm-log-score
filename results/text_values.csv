@@ -1,0 +1,106 @@
+quantity,value
+Jev: IDK choices without the rule (%),23 to 26
+Jev: IDK choices with the rule (%),22 to 25
+"Jev: refusals without the rule, L=3, L=6","0, 0, 0"
+Jev: relative gain of RBD over its choice (%),3.1 to 6.3; every interval excludes zero
+Jev: gain with the probabilities of the same request (%),3.5 to 6.6
+OpenAI Decisions API: IDK choices without the rule (%),7 to 9
+OpenAI Decisions API: IDK choices with the rule (%),10 to 13
+"OpenAI Decisions API: refusals without the rule, L=3, L=6","5, 7, 9"
+OpenAI Decisions API: relative gain of RBD over its choice (%),2.5 to 4.4; every interval excludes zero
+OpenAI Decisions API: gain with the probabilities of the same request (%),1.5 to 3.7
+"Sonnet at L=6: EPP abstains, answers incorrectly; RBD abstains, answers incorrectly (%)","41, 9; 56, 3"
+Gain of RBD over Conf at EPP's L=3 abstention (%),"Gemini 0.8 [0.1, 1.6]; Sonnet 2.8 [1.3, 4.4]; Terra 0.2 [-0.7, 1.0]"
+Gain of RBD over Conf at EPP's L=6 abstention (%),"Gemini 1.0 [0.2, 1.8]; Sonnet 2.9 [1.4, 4.3]; Terra 0.1 [-0.8, 0.9]"
+Gain of RBD over Jev at EPP's L=3 abstention (%),"Gemini 9.7 [8.2, 11.2]; Sonnet 11.1 [9.0, 13.1]; Terra 9.7 [8.3, 11.3]"
+Gain of RBD over Jev at EPP's L=6 abstention (%),"Gemini 9.7 [8.1, 11.2]; Sonnet 10.7 [8.7, 12.7]; Terra 9.5 [8.1, 11.0]"
+Gain of RBD over OpenAI at EPP's L=3 abstention (%),"Gemini 9.4 [7.9, 10.8]; Sonnet 12.1 [10.2, 14.3]; Terra 8.9 [7.6, 10.4]"
+Gain of RBD over OpenAI at EPP's L=6 abstention (%),"Gemini 8.4 [7.0, 9.9]; Sonnet 11.2 [9.3, 13.2]; Terra 8.7 [7.4, 10.1]"
+Gain of RBD over SC at EPP's L=3 abstention (%),"Gemini nan [nan, nan]; Sonnet 3.4 [1.7, 5.0]; Terra 1.4 [0.4, 2.4]"
+Gain of RBD over SC at EPP's L=6 abstention (%),"Gemini nan [nan, nan]; Sonnet nan [nan, nan]; Terra 1.7 [0.7, 2.8]"
+Gain of RBD over SE at EPP's L=3 abstention (%),"Gemini nan [nan, nan]; Sonnet 3.4 [1.7, 5.0]; Terra 1.4 [0.4, 2.5]"
+Gain of RBD over SE at EPP's L=6 abstention (%),"Gemini nan [nan, nan]; Sonnet nan [nan, nan]; Terra 1.7 [0.7, 2.8]"
+"Reports without a concrete candidate (Gemini, Sonnet, Terra)","144, 9, 75"
+Requests to each decision model,"11,772"
+"Top candidate correct (%), report","76.3, 62.7, 72.1"
+"Top candidate correct (%), Jev","70.3, 57.1, 68.4"
+"Top candidate correct (%), OpenAI Decisions API","69.5, 55.9, 67.7"
+"Top-candidate probability of 1 (%), report","0, 0, 0"
+"Top-candidate probability of 1 (%), Jev","2, 2, 2"
+"Top-candidate probability of 1 (%), OpenAI Decisions API","33, 26, 38"
+"ECE of the top-candidate probability, report","0.05, 0.03, 0.11"
+"ECE of the top-candidate probability, Jev","0.07, 0.04, 0.07"
+"ECE of the top-candidate probability, OpenAI Decisions API","0.11, 0.15, 0.11"
+Gemini: all 20 responses in one group; on an incorrect answer (%),74; 9.1
+"Gemini: EPP answers at L=3, L=6 (%)","62, 58"
+Gemini: unanimous incorrect vs correct: EPP abstains at L=3 (%); report's top probability,58 vs 16; 0.61 vs 0.87
+Sonnet: all 20 responses in one group; on an incorrect answer (%),63; 11.8
+"Sonnet: EPP answers at L=3, L=6 (%)","64, 59"
+Sonnet: unanimous incorrect vs correct: EPP abstains at L=3 (%); report's top probability,54 vs 11; 0.54 vs 0.86
+Terra: all 20 responses in one group; on an incorrect answer (%),69; 8.6
+"Terra: EPP answers at L=3, L=6 (%)","76, 72"
+Terra: unanimous incorrect vs correct: EPP abstains at L=3 (%); report's top probability,36 vs 3; 0.78 vs 0.96
+Gemini: pooled gain of RBD over EPP at L=3; L=6 (%),"0.4 [-0.3, 1.0]; 0.1 [-0.6, 0.7]"
+Sonnet: pooled gain of RBD over EPP at L=3; L=6 (%),"2.7 [1.3, 4.0]; 3.5 [2.1, 4.9]"
+Terra: pooled gain of RBD over EPP at L=3; L=6 (%),"-0.3 [-1.0, 0.4]; -0.2 [-0.8, 0.5]"
+TriviaQA: lowest EPP accuracy; highest EPP abstention (%),92.7; 4.5
+EPP incorrect at L=3: top-0.9 set contains the correct answer (%),"24.6, 36.4, 22.5"
+Gemini: miscoverage without IDK of top-0.9 sets (%),3.4
+Sonnet: miscoverage without IDK of top-0.9 sets (%),3.0
+Terra: miscoverage without IDK of top-0.9 sets (%),7.9
+"Mean candidate answers in top-0.9 sets (Gemini, Sonnet, Terra)","1.3, 1.8, 1.5"
+"EPP incorrect at L=3, set contains the correct answer: mean answers; share with four or more (%)","2.26, 2.18, 2.13; 5, 12, 6"
+Sonnet: coverage of report minus sampled sets at 2 answers per set (points),5.7
+Terra: coverage of report minus sampled sets at 1.5 answers per set (points),1.7
+Gemini: coverage of report minus sampled sets at 1 answers per set (points),-2.9
+Report: largest attainable coverage (%),"81, 73, 80"
+"Report, correct, alpha=0.3: halves with calibrated sets (%); held-out coverage (%)","100; 70, 100; 70, 100; 70"
+"Report, correct_or_idk, alpha=0.1: halves with calibrated sets (%); held-out coverage (%)","100; 90, 100; 90, 100; 91"
+Samples: largest attainable coverage (%),"82, 68, 79"
+"Samples, correct, alpha=0.3: halves with calibrated sets (%); held-out coverage (%)","100; 76, 0; 66, 100; 72"
+"Samples, correct_or_idk, alpha=0.1: halves with calibrated sets (%); held-out coverage (%)","0; nan, 0; nan, 0; nan"
+At t for L=3: reported; observed error among returned answers (%),"Gemini 6.57, 7.14; Sonnet 8.05, 10.91; Terra 3.60, 12.98"
+At t for L=3: observed minus reported error (points),"Gemini 0.57 [-0.42, 1.55]; Sonnet 2.86 [1.64, 4.05]; Terra 9.38 [8.21, 10.53]"
+At t for L=6: reported; observed error among returned answers (%),"Gemini 3.75, 4.37; Sonnet 5.59, 6.83; Terra 1.97, 10.10"
+At t for L=6: observed minus reported error (points),"Gemini 0.61 [-0.27, 1.44]; Sonnet 1.24 [0.11, 2.32]; Terra 8.12 [7.04, 9.20]"
+"Terra, PopQA, t=0.75: observed; reported error (%)",21; 5
+ECE of the top-candidate probability before; after isotonic calibration,"0.052, 0.035, 0.110; 0.022, 0.025, 0.023"
+"Fig. 5: exceedance among splits with answers, isotonic; error-controlled (largest, %)",55; 3
+"Fig. 5: fixed threshold at alpha=0.1 exceeds it in (%), Terra by benchmark; Gemini largest","0, 100, 90, 98; 10"
+"Exceedance of a rule with error exactly alpha (%): range, mean","44 to 51, 48"
+Pooled error-controlled rule: largest exceedance (%),1.0
+"Gemini, Report: mean IDK probability; share with no correct candidate; share when IDK >= 0.8",0.19; 0.16; 0.62
+"Gemini, Jev: mean IDK probability; share with no correct candidate; share when IDK >= 0.8",0.24; 0.16; 0.23
+"Gemini, OpenAI: mean IDK probability; share with no correct candidate; share when IDK >= 0.8",0.09; 0.16; 0.27
+"Sonnet, Report: mean IDK probability; share with no correct candidate; share when IDK >= 0.8",0.21; 0.27; 0.86
+"Sonnet, Jev: mean IDK probability; share with no correct candidate; share when IDK >= 0.8",0.20; 0.27; 0.30
+"Sonnet, OpenAI: mean IDK probability; share with no correct candidate; share when IDK >= 0.8",0.09; 0.27; 0.75
+"Terra, Report: mean IDK probability; share with no correct candidate; share when IDK >= 0.8",0.08; 0.19; 0.93
+"Terra, Jev: mean IDK probability; share with no correct candidate; share when IDK >= 0.8",0.24; 0.19; 0.27
+"Terra, OpenAI: mean IDK probability; share with no correct candidate; share when IDK >= 0.8",0.09; 0.19; 0.25
+"AUROC of the IDK probability, Report","0.83, 0.88, 0.84"
+"AUROC of the IDK probability, Jev","0.68, 0.74, 0.66"
+"AUROC of the IDK probability, OpenAI","0.71, 0.77, 0.70"
+RBD: ECE of the top-candidate probability,"0.05, 0.03, 0.11"
+RBD: probability at least 0.99 (% of questions),"15.7, 0.1, 46.2"
+Stated: ECE of the top-candidate probability,"0.05, 0.07, 0.10"
+Stated: probability at least 0.99 (% of questions),"28.3, 10.8, 43.4"
+Top entry the same in all 20 reports (%); median agreement,"78, 72, 72; 1, 1, 1"
+Gain of RBD over EPP across replicates at L=3: mean (%); SD (points),"-0.0, 3.1, -0.6; 0.3, 0.8, 0.5"
+"Sonnet replicates with a positive gain at L=3, L=6 (%)","100, 100"
+Largest SD across replicates / half-width of the bootstrap interval,0.39
+"Terra, rho=0.1, 0.5, 0.9: mean list size","1.992, 1.961, 1.943"
+"Terra, rho=0.1, 0.5, 0.9: mean IDK probability","0.091, 0.096, 0.099"
+"Terra, rho=0.1, 0.5, 0.9: all-IDK rate","0.017, 0.019, 0.018"
+"Terra, rho=0.1, 0.5, 0.9: candidate-list coverage","0.801, 0.799, 0.802"
+"Terra, rho=0.1, 0.5, 0.9: top-0.9 coverage","0.771, 0.771, 0.772"
+"Terra, rho=0.1, 0.5, 0.9: miscoverage without IDK","0.082, 0.079, 0.074"
+"Terra, rho=0.1 minus rho=0.9: list_size","0.049 [0.020, 0.079]"
+"Terra, rho=0.1 minus rho=0.9: idk_mass","-0.008 [-0.011, -0.006]"
+Optimal list size 0 (no probability on a listed answer) (%),"3.6, 0.2, 1.9"
+Single answer optimal at rho=0.5 (%),"93.4, 98.1, 95.2"
+Terra: increase in mean optimal list size from rho=0.9 to 0.1,0.582
+"Gemini: mean list size, log; linear; no rule",1.615; 1.479; 1.530
+"Sonnet: mean list size, log; linear; no rule",2.738; 2.684; 2.890
+"Terra: mean list size, log; linear; no rule",1.961; 1.488; 1.715
+"Top-0.9 coverage, log minus linear; log minus no rule (points)","Gemini 0.07, -0.00; Sonnet 1.20, 2.25; Terra 2.55, 1.47"

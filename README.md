@@ -10,210 +10,147 @@ Code and results for:
 
 The paper studies probability reports that list candidate answers and assign
 probabilities to each candidate and to IDK, the event that none of the listed
-answers is correct. The same report supports report-based decisions (**RBD**)
-and top-*p* sets of alternatives without another model query.
+answers is correct. One report supports report-based decisions (**RBD**), which
+answer with the top candidate when its probability reaches a threshold, and
+top-*p* sets of alternatives, without another model query.
 
-We evaluate Gemini 3.5 Flash, Claude Sonnet 4.6, and DeepSeek V3.2 on
-4,326 [SimpleQA](https://huggingface.co/datasets/OpenEvals/SimpleQA) questions.
-The comparison uses **error-penalty prompting (EPP)**, which assigns +1 to a
-correct answer, −L to an incorrect answer, and 0 to abstention.
+We evaluate Gemini 4 Hydrogen, Claude Sonnet 5.5, and GPT-6.1 Terra on 4,000
+factual questions, 1,000 each from TriviaQA, PopQA, SimpleQA Verified, and
+HotpotQA. RBD is compared with **error-penalty prompting (EPP)**, which scores
++1 for a correct answer, −L for an incorrect answer, and 0 for abstention, with a
+single answer and its stated probability of being correct, with self-consistency
+and semantic-entropy reject options, and with two separate decision models (Jev
+and the OpenAI Decisions API) applied to the candidates of each report.
 
 ## Reproduce the paper results
 
-Use Python 3.11 or newer. The graded responses are included, so reproduction
-requires no API credentials or new model queries.
+Use Python 3.12 or newer. The graded responses are included, so reproduction
+requires no API credentials or model queries. The package versions in
+`requirements.txt` reproduce the bootstrap intervals exactly; other NumPy versions
+can draw different resamples.
 
 ```bash
 python -m pip install -r requirements.txt
 python analysis/reproduce_all.py
 ```
 
-Outputs are written to [`results/figures/`](results/figures/), including figure
-PDFs, supporting numerical results, and numbered table CSVs. Figure 1 is a
-supplied schematic; the remaining figures are regenerated from the saved data.
-Bootstrap analyses use fixed random seeds. The numerical and plotting packages
-are pinned in `requirements.txt` to the versions used to verify reproduction.
-Figures 3 and S1 require Arial for their column labels; install that font before
-running reproduction. The remaining plots use Matplotlib's bundled fonts.
-
-Useful options:
-
-- `--out-dir PATH`: write the paper outputs to another directory.
-- `--grader gemini`: repeat the main analyses with the second grader; the
-  sensitivity experiments use the primary grader only.
-- `--skip-figures` or `--skip-tables`: regenerate only the requested outputs.
-
-For example, to keep a reproduction separate from the included results:
-
-```bash
-python analysis/reproduce_all.py --out-dir /tmp/llm-report-reproduction
-```
+This takes a few minutes and writes the figures (PDFs with the data they plot) to
+[`results/figures/`](results/figures/), Supplementary Tables 2–9 as CSV to
+[`results/tables/`](results/tables/), and the values quoted in the text to
+[`results/text_values.csv`](results/text_values.csv). Fig. 1 is a supplied
+schematic. Bootstrap and random-split analyses use fixed seeds. The figures use TeX
+Gyre Heros when it is installed (as with a TeX distribution) and otherwise
+Helvetica, Arial, or Matplotlib's default font. Use `--out-dir PATH` to write the
+outputs elsewhere.
 
 ## Repository contents
 
 ```text
 llm-log-score/
-├── runner/                              Data collection
-│   ├── engine.py                        API clients, prompts, scoring, and caching
-│   └── run.py                           simpleqa, consistency, and batch commands
-├── grading/                             Response grading
-│   ├── graders.py                       Graders and shared rubric
-│   └── grade.py                         Grade collected responses
-├── analysis/                            Figures, tables, and statistical analyses
-│   ├── common.py                        Data loaders and decision helpers
-│   ├── reproduce_all.py                 Reproduce the paper's computed results
-│   ├── make_figures.py                   Main and supplementary figures
-│   ├── make_tables.py                    Numerical summaries and numbered table exports
-│   ├── comparison_uncertainty.py         Figure 2C and Table S2 intervals
-│   ├── rho_sensitivity.py                Figure S4 and Table S4
-│   ├── rule_sensitivity.py               Figure S5
-│   ├── threshold_calibration.py          Figure 4 and Table S8
-│   ├── threshold_selection.py            Error-controlled threshold selection and Table S9
-│   └── threshold_split_sensitivity.py    Sample-allocation comparisons and Table S10
+├── data/                         Benchmark questions
+│   ├── prepare.py                Sample the questions from the public datasets
+│   └── *.jsonl                   1,000 questions per benchmark; replication.jsonl, the repeated-report subset
+├── runner/                       Data collection
+│   ├── run.py                    Probability reports, EPP responses, and single answers
+│   ├── prompts.py                Prompts
+│   ├── answers.py                Response parsing and fixed string rules for answers
+│   ├── clients.py                API clients and response cache
+│   └── batch.py                  Provider Batch APIs
+├── grading/
+│   ├── grade.py                  Grading rubric and grader
+│   └── group.py                  Grouping of answers by meaning
+├── decision_models/
+│   ├── requests.py               Requests built from each report's candidates
+│   └── run.py                    Jev and the OpenAI Decisions API
+├── analysis/
+│   ├── reproduce_all.py          All figures, tables, and quoted values
+│   ├── common.py                 Data loading, answer groups, scores, statistics, and figure style
+│   ├── decisions.py              RBD and the comparison methods
+│   ├── sets.py                   Top-p sets and conformal prediction sets
+│   ├── calibration.py            Calibration and error-controlled thresholds
+│   ├── decision_models.py        Decision models' probabilities and EPP choices
+│   └── robustness.py             Repeated reports, rho, and scoring guidance
 ├── results/
-│   ├── graded_by_openai/                 Primary grading, including sensitivity runs
-│   ├── graded_by_gemini/                 Second-grader results
-│   └── figures/                         Paper figures and supporting numerical data
-│       └── tables/                      Tables 1 and S1–S11 as CSV
+│   ├── responses/                Graded responses, one folder per model
+│   ├── groups/                   Answer groups
+│   ├── decision_models/          Requests and responses of the decision models
+│   ├── figures/                  Figures and the data they plot
+│   ├── tables/                   Supplementary Tables 2–9
+│   └── text_values.csv           Values quoted in the text
 ├── README.md
 └── requirements.txt
 ```
 
-## Data and experiment setup
+## Data
 
-The main experiment retains one probability report at ρ = 0.5 and 50 EPP
-responses at each L = 0, 3, and 6 for every question and model. The primary
-grader is GPT-5.6 Terra (`gpt-5.6-terra`); Gemini 3.5 Flash
-(`google/gemini-3.5-flash`) provides a second grading using the same rubric.
+Each model's folder in `results/responses/` (`gemini4hydrogen`, `sonnet55`,
+`gpt61terra`) holds compressed JSONL files with one record per question, in the
+order of the question files:
 
-The following run directories appear under both `results/graded_by_openai/`
-and `results/graded_by_gemini/`:
-
-| Model | Report and EPP at L = 3 | EPP at L = 0 | EPP at L = 6 | Repeated reports |
-|---|---|---|---|---|
-| Gemini 3.5 Flash | `gemini35flash` | `gemini35flash_L0` | `gemini35flash_L6` | `gemini35flash_consistency` |
-| Claude Sonnet 4.6 | `claudesonnet46` | `claudesonnet46_L0` | `claudesonnet46_L6` | `claudesonnet46_consistency` |
-| DeepSeek V3.2 | `deepseekv32` | `deepseekv32_L0` | `deepseekv32_L6` | `deepseekv32_consistency` |
-
-Responses are stored as compressed JSONL files:
-
-- **`simpleqa_topp_results.jsonl.gz`**: candidate answers, probabilities,
-  IDK probability, correctness grades, and the original report text.
-- **`simpleqa_penalty_results.jsonl.gz`**: EPP response distributions and
-  correct, incorrect, and abstention counts for each question.
-- **`simpleqa_log_consistency_results.jsonl.gz`**: repeated probability reports,
-  indexed by question and replicate.
-
-Each main-experiment file contains 4,326 question records. The repeated-report
-figure uses 50 reports per question on a common 1,000-question subset. The saved
-repeated-report files contain 50,000 records for Gemini and DeepSeek and 150,132
-for Sonnet; all saved records are used in the grader-agreement comparison.
-Gemini's omission-penalty and scoring-rule experiments use the same
-1,000-question subset, with one record per question in each condition, and are
-stored under `rho_sensitivity/` and `rule_sensitivity/` in the primary grading
-directory.
-
-## Analysis workflow
-
-The reproduction command runs the analyses in order and exports their results.
-Threshold-selection intermediates are computed in a temporary directory and
-removed after the tables are exported.
-Individual components can also be run separately:
-
-| Script | Main outputs |
+| File | Contents |
 |---|---|
-| `make_figures.py` | Decision curves, set comparisons, and repeated-report figures |
-| `make_tables.py` | Decision outcomes, calibration and comparison summaries, token costs, and numbered table exports |
-| `comparison_uncertainty.py` | Relative accuracy gains and set-outcome intervals |
-| `rho_sensitivity.py`, `rule_sensitivity.py` | Sensitivity to the omission penalty and scoring instructions |
-| `threshold_calibration.py` | Reported versus observed error among returned answers |
-| `threshold_selection.py` | Threshold selection, held-out evaluation, and Table S9 |
-| `threshold_split_sensitivity.py` | Comparisons of 50–50 and 70–30 sample allocations and Table S10 |
+| `reports.jsonl.gz` | Probability report at ρ = 0.5 (main analysis) |
+| `epp_L0.jsonl.gz`, `epp_L3.jsonl.gz`, `epp_L6.jsonl.gz` | 20 EPP responses at L = 0, 3, 6 |
+| `single_answer.jsonl.gz` | Single answer with its stated probability of being correct |
+| `reports_linear.jsonl.gz`, `reports_none.jsonl.gz` | Reports under the linear score and with no stated rule |
+| `reports_rho0.1.jsonl.gz`, `reports_rho0.9.jsonl.gz` | Reports at ρ = 0.1 and 0.9 (GPT-6.1 Terra) |
+| `replication.jsonl.gz` | 20 reports for each of 1,000 questions (`replicate` 0 is the main report) |
 
-For example, to regenerate the decision outcomes in Table 1:
+Report records list `candidates` (answer, points, probability, and grade:
+`correct`, `incorrect`, or `not_attempted` for IDK and non-answers) with the parse
+status, the raw response, and token counts. EPP records list the distinct
+`answers` with their counts and grades, the numbers of `correct`, `incorrect`, and
+`abstain` responses, and the 20 raw responses.
 
-```bash
-python analysis/make_tables.py --steps tables
-python analysis/make_tables.py --export-only
-```
-
-The two threshold-analysis scripts also run independently. Each computes its
-required inputs, exports its table, and removes temporary intermediates.
-Use `--analysis-dir PATH` to retain intermediates for reuse.
-
-Benchmark comparisons merge answer variants using correctness grades and fixed
-string rules. The error-controlled analysis instead selects candidates from
-original parsed reports before attaching grades. Threshold selection and testing
-use separate question samples.
+`results/groups/main.jsonl.gz` gives the groups of answers with the same meaning
+in each report (`source: report`) and among the EPP responses at L = 0
+(`source: epp_L0`); the analyses combine the entries of a group into one candidate.
+`results/groups/robustness.jsonl.gz` gives the groups formed over all repeated
+reports of a question (`set: replication`) or over its reports under the different
+prompts (`set: prompts`). `results/decision_models/` holds the requests sent to the
+decision models and their responses without (`plain`) and with the EPP rule (`L3`,
+`L6`).
 
 ## Figures and tables
 
-Filenames follow the numbering in the paper and SI Appendix.
+| Paper | File in `results/` | Source in `analysis/` |
+|---|---|---|
+| Fig. 1 | `figures/Fig1_Concept.pdf` (schematic) | |
+| Fig. 2, Supplementary Figs. 1–2 | `figures/Fig2_Decisions.pdf`, `FigS1_Decisions_pooled.pdf`, `FigS2_RejectOptions.pdf` | `decisions.py` |
+| Fig. 3, Supplementary Figs. 3–4 | `figures/Fig3_Sets.pdf`, `FigS3_Sets_pooled.pdf`, `FigS4_Conformal.pdf` | `sets.py` |
+| Figs. 4–6, Supplementary Figs. 5–7 | `figures/Fig4_Calibration.pdf`, `Fig5_ErrorControl.pdf`, `Fig6_IDK.pdf`, `FigS5_Reliability.pdf`, `FigS6_Calibration_pooled.pdf`, `FigS7_ErrorControl_pooled.pdf` | `calibration.py` |
+| Supplementary Figs. 8–10 | `figures/FigS8_Replication.pdf`, `FigS9_RhoSensitivity.pdf`, `FigS10_PromptSensitivity.pdf` | `robustness.py` |
+| Supplementary Tables 2–4, 6 | `tables/TableS2_PerBenchmarkGains.csv`, `TableS3_DecisionScores.csv`, `TableS4_MatchedAccuracy.csv`, `TableS6_TokenCosts.csv` | `decisions.py` |
+| Supplementary Table 5 | `tables/TableS5_SetOutcomeIntervals.csv` | `sets.py` |
+| Supplementary Tables 7–8 | `tables/TableS7_IsotonicCalibration.csv`, `TableS8_ErrorControlSplits.csv` | `calibration.py` |
+| Supplementary Table 9 | `tables/TableS9_DecisionModelsEPP.csv` | `decision_models.py` |
 
-| Paper figure | PDF |
-|---|---|
-| Fig. 1 | [F1_Concept.pdf](results/figures/F1_Concept.pdf) |
-| Fig. 2 | [F2_Frontier.pdf](results/figures/F2_Frontier.pdf) |
-| Fig. 3 | [F3_OutcomeTable_L3.pdf](results/figures/F3_OutcomeTable_L3.pdf) |
-| Fig. 4 | [F4_ThresholdCalibration.pdf](results/figures/F4_ThresholdCalibration.pdf) |
-| Fig. S1 | [L = 0](results/figures/FS1_OutcomeTable_L0.pdf), [L = 6](results/figures/FS1_OutcomeTable_L6.pdf) |
-| Fig. S2 | [FS2_JSD.pdf](results/figures/FS2_JSD.pdf) |
-| Fig. S3 | [FS3_cumulative.pdf](results/figures/FS3_cumulative.pdf) |
-| Fig. S4 | [FS4_rho_sensitivity.pdf](results/figures/FS4_rho_sensitivity.pdf) |
-| Fig. S5 | [Panel A](results/figures/FS5A_rule_sensitivity.pdf), [Panel B](results/figures/FS5B_rule_outcome_tables.pdf) |
-
-Supporting CSVs are stored alongside the figures. Figures 3 and S1 share two
-files, with `penalty_level` identifying L = 0, 3, or 6:
-
-- **`F3_FS1_OutcomeTable.csv`** contains cell counts, percentages across all
-  questions (`percent`), and percentages within each EPP outcome row
-  (`row_percent`), for each model and L. Counts average over the 50 EPP responses
-  per question.
-- **`F3_FS1_OutcomeTable_by_question.csv`** contains each question's contribution
-  to those counts (`weight`), with EPP outcomes and top-p set outcomes identified
-  separately.
-
-`report_summary.csv` records top-0.9 coverage, coverage or IDK, mean IDK
-probability, the number of IDK-only reports, and miscoverage without IDK for each
-model. Decision outcomes are recorded in Table 1.
-
-Tables 1 and S1–S11 are stored once, in
-[`results/figures/tables/`](results/figures/tables/). Numbering follows the main
-text and SI Appendix. CSVs retain analysis precision and may include diagnostic
-columns or additional rows. Table 1 also includes display values rounded by the
-largest-remainder method so each three-outcome group totals 1.000.
-
-Rebuild with `python analysis/reproduce_all.py`, or export already computed
-results with `python analysis/make_tables.py --export-only`. Use `--out-dir PATH`
-to export from another results directory. The source column below identifies
-the analysis behind each table; Table S11 uses the shared model configuration.
-
-| Paper table | CSV in `results/figures/tables/` | Contents | Source in `analysis/` |
-|---|---|---|---|
-| Table 1 | `Table1_DecisionOutcomes.csv` | RBD and EPP outcomes at each L | `make_tables.py` |
-| Table S1 | `TableS1_LogLoss.csv` | Miscoverage bounds and realized log loss | `make_tables.py` |
-| Table S2 | `TableS2_SetOutcomeIntervals.csv` | Figure 3 row percentages and uncertainty intervals | `comparison_uncertainty.py` |
-| Table S3 | `TableS3_MatchedAbstention.csv` | Accuracy gains and hallucination reductions | `make_tables.py` |
-| Table S4 | `TableS4_IdealListExtent.csv` | Score-optimal candidate-list sizes | `rho_sensitivity.py` |
-| Table S5 | `TableS5_TokenCosts.csv` | Answer-model token use | `make_tables.py` |
-| Table S6 | `TableS6_IDKReliability.csv` | IDK-probability calibration bins | `make_tables.py` |
-| Table S7 | `TableS7_TopReliability.csv` | Top-candidate calibration bins | `make_tables.py` |
-| Table S8 | `TableS8_ThresholdCalibration.csv` | Calibration at decision thresholds | `threshold_calibration.py` |
-| Table S9 | `TableS9_RiskControl.csv` | Selected thresholds and held-out error | `threshold_selection.py` |
-| Table S10 | `TableS10_SplitSensitivity.csv` | Sensitivity to sample allocation | `threshold_split_sensitivity.py` |
-| Table S11 | `TableS11_Models.csv` | Model names and API identifiers | `common.py` |
+Supplementary Tables 1 and 10 (methods comparison and model identifiers) are not
+computed. The CSVs keep full precision. `python analysis/reproduce_all.py --only
+sets calibration` regenerates the outputs of the named modules only.
 
 ## Collect or grade new responses
 
-`runner/run.py` collects responses through Google Cloud Vertex AI;
-`grading/grade.py` grades them using either the OpenAI or Gemini grader.
-Collection requires Google Cloud credentials and project/location settings.
-The OpenAI grader uses `OPENAI_API_KEY`; the Gemini grader uses Google Cloud
-credentials. The shared grading rubric is in `grading/graders.py`.
-
-Their available options are listed by:
+The pipeline that produced `results/` runs in this order (API keys:
+`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `TYPESAFE_API_KEY`; Google
+Cloud credentials and `GOOGLE_CLOUD_PROJECT` for DeepSeek V4.1 Flash on Vertex AI):
 
 ```bash
-python runner/run.py --help
-python grading/grade.py --help
+python data/prepare.py                                           # questions
+python runner/run.py reports --model gpt61terra --out results/responses/gpt61terra/reports.jsonl.gz
+python runner/run.py epp --model gpt61terra --penalty 3 --out results/responses/gpt61terra/epp_L3.jsonl.gz
+python grading/grade.py results/responses/gpt61terra/*.jsonl.gz  # grades
+python grading/group.py main                                     # answer groups
+python decision_models/requests.py
+python decision_models/run.py jev                                # and --penalty 3, --penalty 6; openai
 ```
+
+`python runner/run.py --help` lists the other collections (`single-answer`,
+`--rule`, `--rho`, `--replicates`). With `--collect`, requests go through the
+provider's Batch API with `runner/batch.py`. Responses are cached in
+`results/cache/`, so interrupted runs resume. The model settings (low reasoning
+effort for all three models; temperature 1 for Gemini 4 Hydrogen; output-token
+limits) are in `runner/run.py`.
+
+The shipped groups are those used in the paper; `grading/group.py robustness`
+forms the groups of the robustness analyses after the main groups.

@@ -2,8 +2,4 @@ __pycache__/
 *.pyc
 .DS_Store
 .venv/
-results/figures_gemini/
-grades.jsonl
-
-# Temporary outputs from running threshold-analysis components separately
-results/intermediate/
+results/cache/
