@@ -172,9 +172,9 @@ def metrics(cands: pd.Series) -> pd.DataFrame:
     return pd.DataFrame(rows, index=[q for q, _ in cands.index])
 
 
-def optimal_sizes(cands: pd.Series, rho: float) -> np.ndarray:
-    """Score-optimal list size k*(rho) with the report's normalized probabilities held fixed as beliefs: the top
-    k candidates are listed and the rest join IDK; the prompt requests at least one answer (k >= 1)."""
+def best_sizes(cands: pd.Series, rho: float) -> np.ndarray:
+    """Highest-scoring size k*(rho) among the top-k lists, with the report's normalized probabilities held fixed as
+    beliefs: the top k candidates are listed and the rest join IDK; the prompt requests at least one answer (k >= 1)."""
     sizes = []
     for cs in cands:
         conc = sorted((c["probability"] for c in cs if c["grade"] != "not_attempted" and c["probability"] > 0),
@@ -196,7 +196,7 @@ def optimal_sizes(cands: pd.Series, rho: float) -> np.ndarray:
 
 
 def rho_analysis(text):
-    """Terra's reports at rho = 0.1, 0.5, 0.9, and score-optimal list sizes for every model."""
+    """Terra's reports at rho = 0.1, 0.5, 0.9, and highest-scoring top-k list sizes for every model."""
     q = {rho: metrics(reports("gpt61terra", "reports" if rho == 0.5 else f"reports_rho{rho:g}", "prompts"))
          for rho in RHOS}
     for k, name in (("list_size", "mean list size"), ("idk_mass", "mean IDK probability")):
@@ -215,18 +215,18 @@ def rho_analysis(text):
     for m in C.MODELS:
         cands = reports(m, "reports", "prompts")
         for rho in RHOS:
-            o = optimal_sizes(cands, rho)
-            rows.append({"model": m, "rho": rho, "mean_optimal": o.mean(), "single_answer": (o == 1).mean(),
+            o = best_sizes(cands, rho)
+            rows.append({"model": m, "rho": rho, "mean_k": o.mean(), "single_answer": (o == 1).mean(),
                          "no_listed_answer": (o == 0).mean(),
                          "share": np.bincount(np.clip(o, 0, 6), minlength=7) / len(o)})
     opt = pd.DataFrame(rows)
     r = opt.set_index(["model", "rho"])
-    text["Optimal list size 0 (no probability on a listed answer) (%)"] = ", ".join(
+    text["k*(rho) = 0 (no probability on a listed answer) (%)"] = ", ".join(
         f"{100 * r.loc[(m, 0.5), 'no_listed_answer']:.1f}" for m in C.MODELS)
-    text["Single answer optimal at rho=0.5 (%)"] = ", ".join(
+    text["k*(rho) = 1 at rho=0.5 (%)"] = ", ".join(
         f"{100 * r.loc[(m, 0.5), 'single_answer']:.1f}" for m in C.MODELS)
-    text["Terra: increase in mean optimal list size from rho=0.9 to 0.1"] = (
-        f"{r.loc[('gpt61terra', 0.1), 'mean_optimal'] - r.loc[('gpt61terra', 0.9), 'mean_optimal']:.3f}")
+    text["Terra: increase in mean k*(rho) from rho=0.9 to 0.1"] = (
+        f"{r.loc[('gpt61terra', 0.1), 'mean_k'] - r.loc[('gpt61terra', 0.9), 'mean_k']:.3f}")
     return opt
 
 
@@ -237,10 +237,10 @@ def draw_rho(opt, path, kmax=6):
         for i, rho in enumerate(RHOS):
             r = opt[(opt.model == m) & (opt.rho == rho)].iloc[0]
             ax.bar(x + (i - 1) * w, r.share, width=w * .94, color=RHO_SHADES[m][rho], lw=0,
-                   label=f"$\\rho={rho:g}$, mean {r.mean_optimal:.2f}")
+                   label=f"$\\rho={rho:g}$, mean {r.mean_k:.2f}")
         ax.set_title(C.LABELS[m], color=C.COLORS[m], fontweight="bold")
         ax.set_xticks(x, [str(k) for k in x[:-1]] + [f"{kmax}+"])
-        ax.set_xlabel("Score-optimal list size")
+        ax.set_xlabel("Highest-scoring top-$k$ list size")
         ax.set_ylim(0, 1.0)
         ax.set_xlim(-.6, kmax + .6)
         ax.legend(frameon=False, handlelength=1.0, loc="upper right")

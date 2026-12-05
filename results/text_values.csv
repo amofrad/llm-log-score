@@ -97,9 +97,9 @@ Largest SD across replicates / half-width of the bootstrap interval,0.39
 "Terra, rho=0.1, 0.5, 0.9: miscoverage without IDK","0.082, 0.079, 0.074"
 "Terra, rho=0.1 minus rho=0.9: list_size","0.049 [0.020, 0.079]"
 "Terra, rho=0.1 minus rho=0.9: idk_mass","-0.008 [-0.011, -0.006]"
-Optimal list size 0 (no probability on a listed answer) (%),"3.6, 0.2, 1.9"
-Single answer optimal at rho=0.5 (%),"93.4, 98.1, 95.2"
-Terra: increase in mean optimal list size from rho=0.9 to 0.1,0.582
+k*(rho) = 0 (no probability on a listed answer) (%),"3.6, 0.2, 1.9"
+k*(rho) = 1 at rho=0.5 (%),"93.4, 98.1, 95.2"
+Terra: increase in mean k*(rho) from rho=0.9 to 0.1,0.582
 "Gemini: mean list size, log; linear; no rule",1.615; 1.479; 1.530
 "Sonnet: mean list size, log; linear; no rule",2.738; 2.684; 2.890
 "Terra: mean list size, log; linear; no rule",1.961; 1.488; 1.715

@@ -1,4 +1,4 @@
-model,rho,mean_optimal,single_answer,no_listed_answer
+model,rho,mean_k,single_answer,no_listed_answer
 gemini4hydrogen,0.1,1.40425,0.67625,0.036
 gemini4hydrogen,0.5,0.9945,0.93375,0.036
 gemini4hydrogen,0.9,0.964,0.964,0.036
